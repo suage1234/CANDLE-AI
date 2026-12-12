@@ -2,147 +2,199 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#02070b">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#02070b">
 
-    <meta name="description" content="CANDLE AI - Educational Candlestick Pattern Analysis">
+  <title>CANDLE AI — Educational Analyzer</title>
 
-    <title>CANDLE AI</title>
-
-    <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
-    <div id="candle-ai">
+  <main class="container">
 
-        <!-- Application Header -->
-        <header class="app-header">
-            <h1>CANDLE AI</h1>
-            <p>ADVANCED CANDLESTICK ANALYZER</p>
-        </header>
+    <header class="header">
+      <h1>CANDLE AI</h1>
+      <p>EDUCATIONAL CANDLESTICK ANALYZER</p>
+    </header>
 
-        <!-- Floating AM Orb -->
-        <button id="am-orb" class="orb normal" type="button">
+    <!-- AM ORB -->
+    <section class="orb-section">
 
-            <div class="orb-content">
-                <span class="orb-brand">AM</span>
-                <span id="orb-result">AM</span>
-            </div>
+      <div class="orb" id="orb">
 
-            <div class="progress-ring">
-                <svg viewBox="0 0 160 160">
-                    <circle
-                        class="progress-background"
-                        cx="80"
-                        cy="80"
-                        r="72">
-                    </circle>
+        <div class="orb-inner">
+          <div class="orb-brand">AM</div>
 
-                    <circle
-                        id="progress-circle"
-                        class="progress-value"
-                        cx="80"
-                        cy="80"
-                        r="72">
-                    </circle>
-                </svg>
-            </div>
+          <div class="orb-result" id="orbMain">
+            READY
+          </div>
 
+          <div class="orb-sub" id="orbSub">
+            EDUCATIONAL MODE
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IMPORT DATA -->
+    <section class="panel">
+
+      <h2>Import Candle Data</h2>
+
+      <p class="description">
+        Import genuine OHLC CSV data for educational analysis.
+        This version does not connect to external trading platforms.
+      </p>
+
+      <div class="controls">
+
+        <label class="file-label" for="csvFile">
+          Choose CSV File
+        </label>
+
+        <select id="tf">
+          <option value="1m">1 Minute</option>
+          <option value="10s">10 Seconds</option>
+          <option value="5m">5 Minutes</option>
+          <option value="15m">15 Minutes</option>
+        </select>
+
+      </div>
+
+      <input
+        type="file"
+        id="csvFile"
+        accept=".csv,text/csv"
+      >
+
+      <p class="hint">
+        Required columns: timestamp, open, high, low, close.
+        Volume is optional.
+      </p>
+
+      <div class="controls">
+
+        <button id="analyze" class="primary" disabled>
+          Analyze Candles
         </button>
 
-        <!-- Scan Information -->
-        <main class="main-container">
+        <button id="reset">
+          Reset
+        </button>
 
-            <section class="scan-information">
+      </div>
 
-                <h2>MARKET ANALYSIS</h2>
+      <div id="status" class="status">
+        No dataset loaded.
+      </div>
 
-                <p id="scan-status">
-                    Waiting for market data...
-                </p>
+    </section>
 
-                <div class="progress-container">
-                    <div id="scan-progress"></div>
-                </div>
+    <!-- DATA QUALITY -->
+    <section class="panel">
 
-            </section>
+      <h2>Data Quality</h2>
 
-            <!-- Market Information -->
-            <section class="analysis-panel">
+      <div id="quality" class="grid">
 
-                <h2>ANALYSIS DETAILS</h2>
+        <div class="metric">
+          <b>—</b>
+          <span>Candles Loaded</span>
+        </div>
 
-                <div class="analysis-item">
-                    <span>Timeframe</span>
-                    <strong id="timeframe">1 Minute</strong>
-                </div>
+        <div class="metric">
+          <b>—</b>
+          <span>Volume Status</span>
+        </div>
 
-                <div class="analysis-item">
-                    <span>Market Structure</span>
-                    <strong id="market-structure">Unavailable</strong>
-                </div>
+      </div>
 
-                <div class="analysis-item">
-                    <span>Detected Pattern</span>
-                    <strong id="detected-pattern">None</strong>
-                </div>
+    </section>
 
-                <div class="analysis-item">
-                    <span>Pattern Classification</span>
-                    <strong id="pattern-classification">Neutral</strong>
-                </div>
+    <!-- INDICATORS -->
+    <section class="panel">
 
-                <div class="analysis-item">
-                    <span>Data Status</span>
-                    <strong id="data-status">No Data</strong>
-                </div>
+      <h2>Technical Indicators</h2>
 
-            </section>
+      <div id="metrics" class="grid">
 
-            <!-- Settings -->
-            <section id="settings-panel" hidden>
+        <div class="metric">
+          <b>—</b>
+          <span>EMA 9</span>
+        </div>
 
-                <h2>AM SETTINGS</h2>
+        <div class="metric">
+          <b>—</b>
+          <span>EMA 21</span>
+        </div>
 
-                <label for="timeframe-select">
-                    Select Timeframe
-                </label>
+        <div class="metric">
+          <b>—</b>
+          <span>RSI 14</span>
+        </div>
 
-                <select id="timeframe-select">
-                    <option value="1m">1 Minute</option>
-                    <option value="10s">10 Seconds</option>
-                </select>
+        <div class="metric">
+          <b>—</b>
+          <span>ATR 14</span>
+        </div>
 
-                <button id="reset-position" type="button">
-                    Reset Orb Position
-                </button>
+        <div class="metric">
+          <b>—</b>
+          <span>MACD</span>
+        </div>
 
-                <button id="close-settings" type="button">
-                    Close Settings
-                </button>
+      </div>
 
-            </section>
+    </section>
 
-        </main>
+    <!-- PATTERN RESULTS -->
+    <section class="panel">
 
-        <!-- Footer -->
-        <footer>
-            <p>CANDLE AI — EDUCATIONAL ANALYSIS</p>
-            <p>Educational pattern analysis only.</p>
-            <p>No guaranteed predictions or trade instructions.</p>
-        </footer>
+      <h2>Pattern Recognition</h2>
 
-    </div>
+      <div id="patterns">
+        Import candle data to begin pattern analysis.
+      </div>
 
-    <!-- JavaScript Modules -->
-    <script src="patterns.js" defer></script>
-    <script src="indicators.js" defer></script>
-    <script src="analysis.js" defer></script>
-    <script src="utils.js" defer></script>
-    <script src="storage.js" defer></script>
-    <script src="app.js" defer></script>
+    </section>
+
+    <!-- MARKET CONTEXT -->
+    <section class="panel">
+
+      <h2>Market Context</h2>
+
+      <div id="marketContext" class="status">
+        Waiting for valid candle data.
+      </div>
+
+    </section>
+
+    <!-- KNOWLEDGE DATABASE -->
+    <section class="panel">
+
+      <h2>Pattern Knowledge Database</h2>
+
+      <p class="description">
+        Implemented detectors and context-only study entries
+        are shown separately.
+      </p>
+
+      <div id="catalog"></div>
+
+    </section>
+
+    <footer>
+      CANDLE AI · Educational Analysis Only · No Trade Execution
+    </footer>
+
+  </main>
+
+  <script type="module" src="app.js"></script>
 
 </body>
 </html>
