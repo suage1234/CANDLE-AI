@@ -6,6 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#02070b">
 
+    <meta name="description" content="CANDLE AI - Educational Candlestick Pattern Analysis">
+
     <title>CANDLE AI</title>
 
     <link rel="stylesheet" href="style.css">
@@ -22,7 +24,7 @@
         </header>
 
         <!-- Floating AM Orb -->
-        <button id="am-orb" class="orb normal">
+        <button id="am-orb" class="orb normal" type="button">
 
             <div class="orb-content">
                 <span class="orb-brand">AM</span>
@@ -33,13 +35,17 @@
                 <svg viewBox="0 0 160 160">
                     <circle
                         class="progress-background"
-                        cx="80" cy="80" r="72">
+                        cx="80"
+                        cy="80"
+                        r="72">
                     </circle>
 
                     <circle
                         id="progress-circle"
                         class="progress-value"
-                        cx="80" cy="80" r="72">
+                        cx="80"
+                        cy="80"
+                        r="72">
                     </circle>
                 </svg>
             </div>
@@ -109,11 +115,11 @@
                     <option value="10s">10 Seconds</option>
                 </select>
 
-                <button id="reset-position">
+                <button id="reset-position" type="button">
                     Reset Orb Position
                 </button>
 
-                <button id="close-settings">
+                <button id="close-settings" type="button">
                     Close Settings
                 </button>
 
@@ -124,7 +130,8 @@
         <!-- Footer -->
         <footer>
             <p>CANDLE AI — EDUCATIONAL ANALYSIS</p>
-            <p>Not a financial prediction or trade instruction.</p>
+            <p>Educational pattern analysis only.</p>
+            <p>No guaranteed predictions or trade instructions.</p>
         </footer>
 
     </div>
@@ -133,6 +140,8 @@
     <script src="patterns.js" defer></script>
     <script src="indicators.js" defer></script>
     <script src="analysis.js" defer></script>
+    <script src="utils.js" defer></script>
+    <script src="storage.js" defer></script>
     <script src="app.js" defer></script>
 
 </body>
