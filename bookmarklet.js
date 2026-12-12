@@ -2,199 +2,196 @@
 (function () {
   "use strict";
 
-  const ROOT_ID = "candle-ai-floating-widget";
+  const ID = "candle-ai-floating-widget";
 
-  // Prevent duplicate widgets
-  if (document.getElementById(ROOT_ID)) {
+  const old = document.getElementById(ID);
+
+  if (old) {
+    old.remove();
     return;
   }
 
   const root = document.createElement("div");
-  root.id = ROOT_ID;
+  root.id = ID;
 
   root.style.cssText = `
-    position: fixed;
-    top: 35%;
-    right: 18px;
-    z-index: 2147483647;
-    font-family: Arial, sans-serif;
-    user-select: none;
+    position:fixed;
+    top:35%;
+    right:18px;
+    z-index:2147483647;
   `;
 
-  const shadow = root.attachShadow({ mode: "closed" });
+  const shadow = root.attachShadow({ mode: "open" });
 
   shadow.innerHTML = `
     <style>
-      * {
-        box-sizing: border-box;
-      }
+      * { box-sizing:border-box; }
 
       .orb {
-        width: 66px;
-        height: 66px;
-        border-radius: 50%;
-        border: 2px solid #19dfff;
-        background:
-          radial-gradient(circle at 30% 25%,
-            #183e55,
-            #07131f 65%,
-            #02070d);
-        color: #ffffff;
-        box-shadow:
-          0 0 12px #00cfff,
-          0 0 30px #008cff55,
-          inset 0 0 12px #00cfff55;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        cursor: grab;
-        touch-action: none;
-      }
-
-      .orb:active {
-        cursor: grabbing;
+        width:66px;
+        height:66px;
+        border-radius:50%;
+        border:2px solid #16dcff;
+        background:radial-gradient(
+          circle at 30% 25%,
+          #19465d,#07131e 65%,#02070b
+        );
+        color:white;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+        align-items:center;
+        box-shadow:0 0 14px #00d9ff,
+                   0 0 30px #008cff66;
+        cursor:grab;
+        touch-action:none;
+        padding:0;
       }
 
       .brand {
-        font-size: 20px;
-        font-weight: 900;
-        letter-spacing: 2px;
+        font-size:21px;
+        font-weight:900;
+        letter-spacing:2px;
       }
 
-      .status {
-        font-size: 8px;
-        color: #62eaff;
-        margin-top: 3px;
+      .small {
+        font-size:8px;
+        color:#62eaff;
       }
 
       .panel {
-        display: none;
-        width: 235px;
-        margin-top: 10px;
-        padding: 15px;
-        color: white;
-        background: #081522f5;
-        border: 1px solid #12cfff;
-        border-radius: 14px;
-        box-shadow: 0 0 20px #00bfff55;
+        display:none;
+        position:absolute;
+        right:0;
+        top:76px;
+        width:235px;
+        padding:15px;
+        border:1px solid #14dcff;
+        border-radius:14px;
+        background:#071522;
+        color:white;
+        font:13px Arial,sans-serif;
+        box-shadow:0 0 20px #00bfff55;
       }
 
-      .panel.open {
-        display: block;
-      }
+      .panel.open { display:block; }
 
       .heading {
-        font-size: 15px;
-        font-weight: bold;
-        margin-bottom: 12px;
-        color: #38e5ff;
+        color:#35e5ff;
+        font-size:16px;
+        font-weight:bold;
+        margin-bottom:12px;
       }
 
-      .message {
-        font-size: 12px;
-        line-height: 1.7;
-        color: #d6e8f2;
+      .status {
+        line-height:1.8;
+        color:#d9edf5;
+      }
+
+      .progress {
+        height:5px;
+        background:#18313e;
+        border-radius:5px;
+        margin-top:12px;
+        overflow:hidden;
+      }
+
+      .bar {
+        width:0;
+        height:100%;
+        background:#16dcff;
       }
 
       .close {
-        width: 100%;
-        margin-top: 12px;
-        padding: 9px;
-        background: #12364b;
-        color: white;
-        border: 1px solid #20dfff;
-        border-radius: 8px;
-        cursor: pointer;
-      }
-
-      .remove {
-        display: block;
-        margin: 10px auto 0;
-        background: transparent;
-        color: #91a9b8;
-        border: none;
-        font-size: 10px;
-        cursor: pointer;
+        width:100%;
+        margin-top:12px;
+        padding:9px;
+        border:0;
+        border-radius:7px;
+        color:white;
+        background:#263744;
       }
     </style>
 
-    <button class="orb" aria-label="Open CANDLE AI">
+    <button class="orb" type="button">
       <span class="brand">AM</span>
-      <span class="status">CANDLE AI</span>
+      <span class="small">CANDLE AI</span>
     </button>
 
-    <div class="panel">
-      <div class="heading">CANDLE-AI</div>
+    <section class="panel">
+      <div class="heading">AM ANALYSIS PANEL</div>
 
-      <div class="message">
-        <strong>Status:</strong> Interface Active<br><br>
-        Screenshot upload: Not required for this interface.<br><br>
-        <strong>Chart data:</strong> Not connected.<br><br>
-        No market analysis is available until an authorized
-        OHLC data source is connected.
+      <div class="status">
+        Status: Ready<br>
+        Market Data: Not Connected<br>
+        Analysis: Waiting for authorized data
       </div>
 
-      <button class="close">Close Panel</button>
-      <button class="remove">Remove Widget</button>
-    </div>
+      <div class="progress">
+        <div class="bar"></div>
+      </div>
+
+      <button class="close" type="button">CLOSE</button>
+    </section>
   `;
 
   document.documentElement.appendChild(root);
 
   const orb = shadow.querySelector(".orb");
   const panel = shadow.querySelector(".panel");
+  const status = shadow.querySelector(".status");
   const close = shadow.querySelector(".close");
-  const remove = shadow.querySelector(".remove");
 
-  orb.addEventListener("click", function () {
-    panel.classList.toggle("open");
-  });
-
-  close.addEventListener("click", function () {
-    panel.classList.remove("open");
-  });
-
-  remove.addEventListener("click", function () {
-    root.remove();
-  });
-
-  // Floating drag support
+  let timer = null;
+  let longPressed = false;
   let dragging = false;
   let moved = false;
+
   let startX = 0;
   let startY = 0;
   let initialX = 0;
   let initialY = 0;
 
-  orb.addEventListener("pointerdown", function (event) {
+  // Long press: 5 seconds
+  orb.addEventListener("pointerdown", event => {
     dragging = true;
     moved = false;
+    longPressed = false;
 
     startX = event.clientX;
     startY = event.clientY;
 
     const rect = root.getBoundingClientRect();
+
     initialX = rect.left;
     initialY = rect.top;
 
     orb.setPointerCapture(event.pointerId);
+
+    timer = setTimeout(() => {
+      if (!moved) {
+        longPressed = true;
+        panel.classList.add("open");
+      }
+    }, 5000);
   });
 
-  orb.addEventListener("pointermove", function (event) {
+  // Drag support
+  orb.addEventListener("pointermove", event => {
     if (!dragging) return;
 
     const dx = event.clientX - startX;
     const dy = event.clientY - startY;
 
-    if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+    if (Math.abs(dx) > 7 || Math.abs(dy) > 7) {
       moved = true;
+      clearTimeout(timer);
     }
 
     if (!moved) return;
 
     const maxX = window.innerWidth - root.offsetWidth;
-    const maxY = window.innerHeight - root.offsetHeight;
+    const maxY = window.innerHeight - orb.offsetHeight;
 
     root.style.left =
       Math.max(0, Math.min(maxX, initialX + dx)) + "px";
@@ -205,12 +202,34 @@
     root.style.right = "auto";
   });
 
-  orb.addEventListener("pointerup", function () {
+  // Release pointer
+  orb.addEventListener("pointerup", () => {
     dragging = false;
+    clearTimeout(timer);
   });
 
-  orb.addEventListener("pointercancel", function () {
+  orb.addEventListener("pointercancel", () => {
     dragging = false;
+    clearTimeout(timer);
+  });
+
+  // Single tap: check for authorized market data
+  orb.addEventListener("click", () => {
+    if (moved || longPressed) {
+      moved = false;
+      longPressed = false;
+      return;
+    }
+
+    status.innerHTML =
+      "Status: Checking data availability...<br>" +
+      "Market Data: DATA UNAVAILABLE<br>" +
+      "Analysis Result: Not generated.<br>" +
+      "An authorized OHLC data source is required.";
+  });
+
+  close.addEventListener("click", () => {
+    panel.classList.remove("open");
   });
 
 })();
