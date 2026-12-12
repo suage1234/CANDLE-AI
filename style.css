@@ -1,0 +1,446 @@
+
+/* ========================================
+   CANDLE AI — MAIN STYLES
+   Premium Dark / Neon Glass UI
+======================================== */
+
+:root {
+    --bg: #02070b;
+    --panel: #08141b;
+    --panel-light: #0d2029;
+    --cyan: #00f5d4;
+    --blue: #00aaff;
+    --green: #35ff9a;
+    --red: #ff5577;
+    --yellow: #ffc857;
+    --text: #e9fbff;
+    --muted: #78919c;
+    --border: rgba(0, 245, 212, 0.15);
+    --glow: rgba(0, 245, 212, 0.35);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+body {
+    min-height: 100vh;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 50% 35%, #09212a 0%, transparent 48%),
+        linear-gradient(145deg, #02070b, #061019 60%, #02070b);
+}
+
+button,
+select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+#candle-ai {
+    width: 100%;
+    min-height: 100vh;
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 24px 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* HEADER */
+
+.app-header {
+    text-align: center;
+    margin: 12px 0 32px;
+}
+
+.app-header h1 {
+    font-size: 29px;
+    letter-spacing: 7px;
+    font-weight: 800;
+    color: #eaffff;
+    text-shadow: 0 0 18px var(--glow);
+}
+
+.app-header p {
+    margin-top: 9px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+
+/* ORB */
+
+.orb {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    flex-shrink: 0;
+    border: 1px solid rgba(0, 245, 212, 0.5);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 34% 25%,
+            rgba(0, 255, 230, 0.35),
+            transparent 22%),
+        radial-gradient(circle at 65% 75%,
+            rgba(0, 120, 255, 0.35),
+            transparent 30%),
+        radial-gradient(circle at 50% 50%,
+            #06131c 0%,
+            #02070c 58%,
+            #001a22 100%);
+    box-shadow:
+        inset 0 0 28px rgba(0, 245, 212, 0.2),
+        inset 0 -18px 35px rgba(0, 100, 180, 0.2),
+        0 0 22px rgba(0, 245, 212, 0.25),
+        0 0 65px rgba(0, 170, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    overflow: visible;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.orb::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border-radius: 50%;
+    border: 1px solid rgba(0, 245, 212, 0.13);
+    box-shadow: inset 0 0 25px rgba(0, 245, 212, 0.08);
+    pointer-events: none;
+}
+
+.orb::after {
+    content: "";
+    position: absolute;
+    width: 75%;
+    height: 25%;
+    top: 12%;
+    left: 12%;
+    border-radius: 50%;
+    background: rgba(0, 245, 212, 0.12);
+    filter: blur(22px);
+    transform: rotate(-25deg);
+    pointer-events: none;
+}
+
+.orb:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 8px;
+}
+
+.orb-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.orb-brand {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: var(--cyan);
+    text-shadow: 0 0 12px var(--cyan);
+}
+
+#orb-result {
+    font-size: 35px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #eaffff;
+    text-shadow: 0 0 15px rgba(0, 245, 212, 0.4);
+}
+
+/* PROGRESS RING */
+
+.progress-ring {
+    position: absolute;
+    inset: -9px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.progress-ring svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    overflow: visible;
+}
+
+.progress-ring circle {
+    fill: none;
+    stroke-width: 3;
+}
+
+.progress-background {
+    stroke: rgba(0, 245, 212, 0.12);
+}
+
+.progress-value {
+    stroke: var(--cyan);
+    stroke-linecap: round;
+    stroke-dasharray: 452.4;
+    stroke-dashoffset: 452.4;
+    filter: drop-shadow(0 0 7px var(--cyan));
+    transition: stroke-dashoffset 0.25s ease;
+}
+
+/* SCANNING STATE */
+
+.orb.scanning {
+    border-color: var(--cyan);
+    box-shadow:
+        inset 0 0 35px rgba(0, 245, 212, 0.25),
+        0 0 25px rgba(0, 245, 212, 0.45),
+        0 0 75px rgba(0, 170, 255, 0.25);
+}
+
+.orb.scanning .progress-ring {
+    opacity: 1;
+}
+
+.orb.scanning .orb-brand {
+    color: var(--cyan);
+}
+
+/* RESULT STATES */
+
+.orb.up {
+    border-color: var(--green);
+    box-shadow:
+        inset 0 0 30px rgba(53, 255, 154, 0.15),
+        0 0 35px rgba(53, 255, 154, 0.3);
+}
+
+.orb.up #orb-result {
+    color: var(--green);
+}
+
+.orb.down {
+    border-color: var(--red);
+    box-shadow:
+        inset 0 0 30px rgba(255, 85, 119, 0.15),
+        0 0 35px rgba(255, 85, 119, 0.3);
+}
+
+.orb.down #orb-result {
+    color: var(--red);
+}
+
+.orb.risk,
+.orb.error {
+    border-color: var(--yellow);
+    box-shadow:
+        inset 0 0 30px rgba(255, 200, 87, 0.15),
+        0 0 35px rgba(255, 200, 87, 0.25);
+}
+
+.orb.risk #orb-result,
+.orb.error #orb-result {
+    color: var(--yellow);
+}
+
+/* MAIN CONTENT */
+
+.main-container {
+    width: 100%;
+    margin-top: 38px;
+}
+
+.scan-information,
+.analysis-panel,
+#settings-panel {
+    width: 100%;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: linear-gradient(
+        145deg,
+        rgba(12, 31, 40, 0.92),
+        rgba(5, 16, 23, 0.95)
+    );
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+}
+
+.scan-information h2,
+.analysis-panel h2,
+#settings-panel h2 {
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--cyan);
+    margin-bottom: 15px;
+}
+
+#scan-status {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* SCAN PROGRESS BAR */
+
+.progress-container {
+    width: 100%;
+    height: 5px;
+    margin-top: 17px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.07);
+}
+
+#scan-progress {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    box-shadow: 0 0 12px var(--cyan);
+    transition: width 0.3s ease;
+}
+
+/* ANALYSIS DETAILS */
+
+.analysis-panel h2 {
+    margin-bottom: 18px;
+}
+
+.analysis-item {
+    min-height: 43px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12px;
+}
+
+.analysis-item:last-child {
+    border-bottom: none;
+}
+
+.analysis-item span {
+    color: var(--muted);
+}
+
+.analysis-item strong {
+    color: #dffcff;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* SETTINGS */
+
+#settings-panel[hidden] {
+    display: none;
+}
+
+#settings-panel label {
+    display: block;
+    margin: 15px 0 8px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+#timeframe-select {
+    width: 100%;
+    padding: 12px;
+    color: var(--text);
+    background: #07151d;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    outline: none;
+}
+
+#settings-panel button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--cyan);
+    background: rgba(0, 245, 212, 0.06);
+}
+
+#settings-panel button:active {
+    background: rgba(0, 245, 212, 0.15);
+}
+
+/* FOOTER */
+
+footer {
+    width: 100%;
+    padding: 18px 5px 8px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+    letter-spacing: 0.5px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 480px) {
+    #candle-ai {
+        padding: 18px 14px;
+    }
+
+    .app-header {
+        margin-bottom: 28px;
+    }
+
+    .app-header h1 {
+        font-size: 25px;
+    }
+
+    .orb {
+        width: 195px;
+        height: 195px;
+    }
+
+    #orb-result {
+        font-size: 30px;
+    }
+
+    .main-container {
+        margin-top: 32px;
+    }
+
+    .scan-information,
+    .analysis-panel,
+    #settings-panel {
+        padding: 17px;
+    }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
