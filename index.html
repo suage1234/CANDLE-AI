@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#02070b">
+
+    <title>CANDLE AI</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="candle-ai">
+
+        <!-- Application Header -->
+        <header class="app-header">
+            <h1>CANDLE AI</h1>
+            <p>ADVANCED CANDLESTICK ANALYZER</p>
+        </header>
+
+        <!-- Floating AM Orb -->
+        <button id="am-orb" class="orb normal">
+
+            <div class="orb-content">
+                <span class="orb-brand">AM</span>
+                <span id="orb-result">AM</span>
+            </div>
+
+            <div class="progress-ring">
+                <svg viewBox="0 0 160 160">
+                    <circle
+                        class="progress-background"
+                        cx="80" cy="80" r="72">
+                    </circle>
+
+                    <circle
+                        id="progress-circle"
+                        class="progress-value"
+                        cx="80" cy="80" r="72">
+                    </circle>
+                </svg>
+            </div>
+
+        </button>
+
+        <!-- Scan Information -->
+        <main class="main-container">
+
+            <section class="scan-information">
+
+                <h2>MARKET ANALYSIS</h2>
+
+                <p id="scan-status">
+                    Waiting for market data...
+                </p>
+
+                <div class="progress-container">
+                    <div id="scan-progress"></div>
+                </div>
+
+            </section>
+
+            <!-- Market Information -->
+            <section class="analysis-panel">
+
+                <h2>ANALYSIS DETAILS</h2>
+
+                <div class="analysis-item">
+                    <span>Timeframe</span>
+                    <strong id="timeframe">1 Minute</strong>
+                </div>
+
+                <div class="analysis-item">
+                    <span>Market Structure</span>
+                    <strong id="market-structure">Unavailable</strong>
+                </div>
+
+                <div class="analysis-item">
+                    <span>Detected Pattern</span>
+                    <strong id="detected-pattern">None</strong>
+                </div>
+
+                <div class="analysis-item">
+                    <span>Pattern Classification</span>
+                    <strong id="pattern-classification">Neutral</strong>
+                </div>
+
+                <div class="analysis-item">
+                    <span>Data Status</span>
+                    <strong id="data-status">No Data</strong>
+                </div>
+
+            </section>
+
+            <!-- Settings -->
+            <section id="settings-panel" hidden>
+
+                <h2>AM SETTINGS</h2>
+
+                <label for="timeframe-select">
+                    Select Timeframe
+                </label>
+
+                <select id="timeframe-select">
+                    <option value="1m">1 Minute</option>
+                    <option value="10s">10 Seconds</option>
+                </select>
+
+                <button id="reset-position">
+                    Reset Orb Position
+                </button>
+
+                <button id="close-settings">
+                    Close Settings
+                </button>
+
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>CANDLE AI — EDUCATIONAL ANALYSIS</p>
+            <p>Not a financial prediction or trade instruction.</p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="patterns.js" defer></script>
+    <script src="indicators.js" defer></script>
+    <script src="analysis.js" defer></script>
+    <script src="app.js" defer></script>
+
+</body>
+</html>
