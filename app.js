@@ -1,667 +1,583 @@
 
-/* ==========================================
-   CANDLE AI — APPLICATION CONTROLLER
-   CSV Import | Orb | Settings | Analysis
-========================================== */
+import {
+  PATTERN_CATALOG,
+  IMPLEMENTED_PATTERNS,
+  detectPatterns
+} from "./patterns.js";
 
-"use strict";
+import {
+  calculateIndicators
+} from "./indicators.js";
 
-document.addEventListener("DOMContentLoaded", () => {
+const $ = id => document.getElementById(id);
 
-    // --------------------------------------
-    // ELEMENTS
-    // --------------------------------------
+let candles = [];
 
-    const orb = document.getElementById("am-orb");
-    const orbResult = document.getElementById("orb-result");
-    const progressCircle = document.getElementById("progress-circle");
+let hasVolume = false;
 
-    const scanStatus = document.getElementById("scan-status");
-    const scanProgress = document.getElementById("scan-progress");
+// FORMAT NUMBER
 
-    const timeframeDisplay = document.getElementById("timeframe");
-    const marketStructure = document.getElementById("market-structure");
-    const detectedPattern = document.getElementById("detected-pattern");
-    const patternClassification = document.getElementById("pattern-classification");
-    const dataStatus = document.getElementById("data-status");
+function formatNumber(value) {
 
-    const settingsPanel = document.getElementById("settings-panel");
-    const timeframeSelect = document.getElementById("timeframe-select");
-    const resetPositionButton = document.getElementById("reset-position");
-    const closeSettingsButton = document.getElementById("close-settings");
+  return Number.isFinite(value)
+    ? value.toFixed(5)
+    : "Unavailable";
 
-    if (!orb || !scanStatus) {
-        console.error("CANDLE AI: Required HTML elements are missing.");
-        return;
+}
+
+// CSV PARSER
+
+function parseCSV(text) {
+
+  const lines = text
+    .replace(/^\uFEFF/, "")
+    .trim()
+    .split(/\r?\n/);
+
+  if (lines.length < 3) {
+
+    throw new Error(
+      "CSV must contain a header and at least two candle rows."
+    );
+
+  }
+
+  const headers = lines[0]
+    .split(",")
+    .map(x => x.trim().toLowerCase());
+
+  const required = [
+    "timestamp",
+    "open",
+    "high",
+    "low",
+    "close"
+  ];
+
+  const indexes = {};
+
+  for (const key of [...required, "volume"]) {
+
+    indexes[key] = headers.indexOf(key);
+
+  }
+
+  for (const key of required) {
+
+    if (indexes[key] === -1) {
+
+      throw new Error(
+        "Missing CSV column: " + key
+      );
+
     }
 
-    // --------------------------------------
-    // APPLICATION STATE
-    // --------------------------------------
+  }
 
-    let candles = [];
-    let currentAnalysis = null;
-    let isScanning = false;
-    let selectedTimeframe = "1m";
+  const parsed = [];
 
-    // --------------------------------------
-    // CREATE CSV UPLOAD INTERFACE
-    // --------------------------------------
+  for (let i = 1; i < lines.length; i++) {
 
-    const uploadSection = document.createElement("section");
+    if (!lines[i].trim()) continue;
 
-    uploadSection.className = "scan-information";
+    const row = lines[i].split(",");
 
-    uploadSection.innerHTML = `
-        <h2>MARKET DATA</h2>
-        <p style="color:#78919c;font-size:12px;line-height:1.6;">
-            Import a CSV file containing real OHLC candle data.
+    const candle = {
+
+      time: row[indexes.timestamp]?.trim(),
+
+      open: Number(row[indexes.open]),
+
+      high: Number(row[indexes.high]),
+
+      low: Number(row[indexes.low]),
+
+      close: Number(row[indexes.close]),
+
+      volume:
+        indexes.volume >= 0
+          ? Number(row[indexes.volume])
+          : NaN
+
+    };
+
+    const values = [
+      candle.open,
+      candle.high,
+      candle.low,
+      candle.close
+    ];
+
+    if (
+      !candle.time ||
+      !values.every(Number.isFinite)
+    ) {
+
+      throw new Error(
+        "Invalid OHLC data on row " + (i + 1)
+      );
+
+    }
+
+    if (
+      candle.high < candle.low ||
+      candle.high < Math.max(candle.open, candle.close) ||
+      candle.low > Math.min(candle.open, candle.close)
+    ) {
+
+      throw new Error(
+        "Invalid High/Low relationship on row " + (i + 1)
+      );
+
+    }
+
+    parsed.push(candle);
+
+  }
+
+  // CHECK TIMESTAMPS
+
+  for (let i = 1; i < parsed.length; i++) {
+
+    const previous = Date.parse(
+      parsed[i - 1].time
+    );
+
+    const current = Date.parse(
+      parsed[i].time
+    );
+
+    if (
+      !Number.isFinite(previous) ||
+      !Number.isFinite(current) ||
+      current <= previous
+    ) {
+
+      throw new Error(
+        "Timestamps must be valid, unique and chronological."
+      );
+
+    }
+
+  }
+
+  return parsed;
+
+}
+
+// TREND CONTEXT
+
+function getTrend(data) {
+
+  if (data.length < 8) {
+
+    return "Insufficient candle history";
+
+  }
+
+  const recent = data.slice(-8);
+
+  const first = recent[0];
+  const last = recent[recent.length - 1];
+
+  const rising =
+    last.high > first.high &&
+    last.low > first.low;
+
+  const falling =
+    last.high < first.high &&
+    last.low < first.low;
+
+  if (rising) return "Recent structure rising";
+
+  if (falling) return "Recent structure falling";
+
+  return "Mixed / unclear structure";
+
+}
+
+// RENDER QUALITY
+
+function renderQuality() {
+
+  const volumeAvailable =
+    candles.length > 0 &&
+    candles.every(
+      c => Number.isFinite(c.volume)
+    );
+
+  const trend = getTrend(candles);
+
+  $("quality").innerHTML = `
+
+    <div class="metric">
+      <b>${candles.length}</b>
+      <span>Candles Loaded</span>
+    </div>
+
+    <div class="metric">
+      <b>${volumeAvailable ? "Available" : "Unavailable"}</b>
+      <span>Volume Data</span>
+    </div>
+
+    <div class="metric">
+      <b>${$("tf").value}</b>
+      <span>Dataset Label</span>
+    </div>
+
+    <div class="metric">
+      <b>${trend}</b>
+      <span>Recent Structure</span>
+    </div>
+
+  `;
+
+}
+
+// RENDER INDICATORS
+
+function renderIndicators() {
+
+  const result = calculateIndicators(candles);
+
+  const items = [
+
+    ["EMA 9", result.ema9],
+
+    ["EMA 21", result.ema21],
+
+    ["RSI 14", result.rsi14],
+
+    ["ATR 14", result.atr14],
+
+    ["MACD", result.macd.macd]
+
+  ];
+
+  $("metrics").innerHTML = items.map(
+    ([name, value]) => `
+
+      <div class="metric">
+
+        <b>${formatNumber(value)}</b>
+
+        <span>${name}</span>
+
+      </div>
+
+    `
+  ).join("");
+
+}
+
+// RENDER PATTERNS
+
+function renderPatterns() {
+
+  const found = detectPatterns(candles);
+
+  if (!found.length) {
+
+    $("patterns").textContent =
+      "No implemented pattern matched the latest candle sequence.";
+
+    return;
+
+  }
+
+  $("patterns").innerHTML = found.map(
+    pattern => `
+
+      <div class="pattern-card">
+
+        <strong>${pattern.name}</strong>
+
+        <p>${pattern.description}</p>
+
+        <p>
+          Status: ${pattern.status}
         </p>
 
-        <input
-            id="candle-csv"
-            type="file"
-            accept=".csv,text/csv"
-            style="
-                width:100%;
-                margin-top:15px;
-                padding:12px;
-                color:#dffcff;
-                background:#07151d;
-                border:1px solid rgba(0,245,212,.2);
-                border-radius:9px;
-                font-size:12px;
-            "
-        >
-
-        <p id="csv-status"
-           style="margin-top:12px;color:#78919c;font-size:12px;">
-            No CSV file selected.
+        <p>
+          Educational candidate — not a forecast.
         </p>
 
-        <p style="margin-top:8px;color:#78919c;font-size:11px;">
-            Required columns: open, high, low, close.
-            Timestamp and volume are optional.
-        </p>
+      </div>
+
+    `
+  ).join("");
+
+}
+
+// MARKET CONTEXT
+
+function renderMarketContext() {
+
+  const trend = getTrend(candles);
+
+  const indicators = calculateIndicators(candles);
+
+  let notes = [];
+
+  if (
+    Number.isFinite(indicators.ema9) &&
+    Number.isFinite(indicators.ema21)
+  ) {
+
+    if (indicators.ema9 > indicators.ema21) {
+
+      notes.push(
+        "EMA 9 is above EMA 21."
+      );
+
+    } else if (
+      indicators.ema9 < indicators.ema21
+    ) {
+
+      notes.push(
+        "EMA 9 is below EMA 21."
+      );
+
+    } else {
+
+      notes.push(
+        "EMA 9 and EMA 21 are close."
+      );
+
+    }
+
+  } else {
+
+    notes.push(
+      "More candles are required for EMA comparison."
+    );
+
+  }
+
+  if (Number.isFinite(indicators.rsi14)) {
+
+    if (indicators.rsi14 >= 70) {
+
+      notes.push(
+        "RSI is in a higher range."
+      );
+
+    } else if (indicators.rsi14 <= 30) {
+
+      notes.push(
+        "RSI is in a lower range."
+      );
+
+    } else {
+
+      notes.push(
+        "RSI is between 30 and 70."
+      );
+
+    }
+
+  }
+
+  $("marketContext").innerHTML = `
+
+    <strong>${trend}</strong>
+
+    <ul>
+      ${notes.map(note => `<li>${note}</li>`).join("")}
+    </ul>
+
+    <p>
+      These are descriptive measurements, not trade instructions.
+    </p>
+
+  `;
+
+}
+
+// RENDER CATALOG
+
+function renderCatalog() {
+
+  $("catalog").innerHTML = PATTERN_CATALOG.map(
+    name => {
+
+      const implemented =
+        IMPLEMENTED_PATTERNS.includes(name);
+
+      return `
+
+        <span class="tag ${implemented ? "" : "context"}">
+
+          ${name}
+
+          ${implemented
+            ? " · detector"
+            : " · context only"}
+
+        </span>
+
+      `;
+
+    }
+  ).join("");
+
+}
+
+// COMPLETE ANALYSIS
+
+function analyze() {
+
+  if (!candles.length) return;
+
+  $("orb").classList.add("scanning");
+
+  $("orbMain").textContent = "...";
+
+  $("orbSub").textContent = "CALCULATING";
+
+  $("status").textContent =
+    "Analyzing imported OHLC data...";
+
+  try {
+
+    renderQuality();
+
+    renderIndicators();
+
+    renderPatterns();
+
+    renderMarketContext();
+
+    $("orbMain").textContent = "DONE";
+
+    $("orbSub").textContent = "ANALYSIS COMPLETE";
+
+    $("status").textContent =
+      "Analysis completed from imported candle data. Educational use only.";
+
+  } catch (error) {
+
+    $("orbMain").textContent = "ERROR";
+
+    $("orbSub").textContent = "ANALYSIS FAILED";
+
+    $("status").textContent = error.message;
+
+  } finally {
+
+    $("orb").classList.remove("scanning");
+
+  }
+
+}
+
+// CSV IMPORT
+
+$("csvFile").addEventListener(
+  "change",
+  async event => {
+
+    const file = event.target.files[0];
+
+    if (!file) return;
+
+    try {
+
+      const text = await file.text();
+
+      const parsed = parseCSV(text);
+
+      candles = parsed;
+
+      hasVolume = parsed.every(
+        c => Number.isFinite(c.volume)
+      );
+
+      $("analyze").disabled = false;
+
+      $("orbMain").textContent = "DATA";
+
+      $("orbSub").textContent = "VALIDATED";
+
+      $("status").textContent =
+        `${parsed.length} candles validated from ${file.name}.`;
+
+    } catch (error) {
+
+      candles = [];
+
+      $("analyze").disabled = true;
+
+      $("orbMain").textContent = "ERROR";
+
+      $("orbSub").textContent = "INVALID DATA";
+
+      $("status").textContent =
+        "DATA REJECTED: " + error.message;
+
+    }
+
+  }
+);
+
+// ANALYZE BUTTON
+
+$("analyze").addEventListener(
+  "click",
+  analyze
+);
+
+// RESET BUTTON
+
+$("reset").addEventListener(
+  "click",
+  () => {
+
+    candles = [];
+
+    hasVolume = false;
+
+    $("csvFile").value = "";
+
+    $("analyze").disabled = true;
+
+    $("orb").classList.remove("scanning");
+
+    $("orbMain").textContent = "READY";
+
+    $("orbSub").textContent = "EDUCATIONAL MODE";
+
+    $("status").textContent =
+      "No dataset loaded.";
+
+    $("quality").innerHTML = `
+      <div class="metric">
+        <b>—</b>
+        <span>Candles Loaded</span>
+      </div>
+      <div class="metric">
+        <b>—</b>
+        <span>Volume Status</span>
+      </div>
     `;
 
-    const mainContainer = document.querySelector(".main-container");
+    $("metrics").innerHTML = `
+      <div class="metric"><b>—</b><span>EMA 9</span></div>
+      <div class="metric"><b>—</b><span>EMA 21</span></div>
+      <div class="metric"><b>—</b><span>RSI 14</span></div>
+      <div class="metric"><b>—</b><span>ATR 14</span></div>
+      <div class="metric"><b>—</b><span>MACD</span></div>
+    `;
 
-    if (mainContainer) {
-        mainContainer.insertBefore(
-            uploadSection,
-            mainContainer.querySelector(".analysis-panel")
-        );
-    }
+    $("patterns").textContent =
+      "Import candle data to begin pattern analysis.";
 
-    const csvInput = document.getElementById("candle-csv");
-    const csvStatus = document.getElementById("csv-status");
+    $("marketContext").textContent =
+      "Waiting for valid candle data.";
 
-    // --------------------------------------
-    // CSV PARSER
-    // --------------------------------------
+  }
+);
 
-    function parseCSVRows(text) {
-        const rows = [];
-        let row = [];
-        let cell = "";
-        let insideQuotes = false;
+// INITIALIZE
 
-        for (let i = 0; i < text.length; i++) {
-            const char = text[i];
-            const next = text[i + 1];
-
-            if (char === '"' && insideQuotes && next === '"') {
-                cell += '"';
-                i++;
-            } else if (char === '"') {
-                insideQuotes = !insideQuotes;
-            } else if (char === "," && !insideQuotes) {
-                row.push(cell.trim());
-                cell = "";
-            } else if (
-                (char === "\n" || char === "\r") &&
-                !insideQuotes
-            ) {
-                if (char === "\r" && next === "\n") i++;
-
-                row.push(cell.trim());
-
-                if (row.some(value => value !== "")) {
-                    rows.push(row);
-                }
-
-                row = [];
-                cell = "";
-            } else {
-                cell += char;
-            }
-        }
-
-        row.push(cell.trim());
-
-        if (row.some(value => value !== "")) {
-            rows.push(row);
-        }
-
-        return rows;
-    }
-
-    function normalizeHeader(header) {
-        return String(header)
-            .trim()
-            .toLowerCase()
-            .replace(/[^a-z0-9]/g, "");
-    }
-
-    function parseCandleCSV(text) {
-        const rows = parseCSVRows(text);
-
-        if (rows.length < 2) {
-            throw new Error("CSV file has no candle rows.");
-        }
-
-        const headers = rows[0].map(normalizeHeader);
-
-        const findColumn = names =>
-            headers.findIndex(header => names.includes(header));
-
-        const openIndex = findColumn(["open", "o"]);
-        const highIndex = findColumn(["high", "h"]);
-        const lowIndex = findColumn(["low", "l"]);
-        const closeIndex = findColumn(["close", "c"]);
-        const volumeIndex = findColumn(["volume", "vol", "v"]);
-        const timeIndex = findColumn([
-            "timestamp",
-            "time",
-            "date",
-            "datetime"
-        ]);
-
-        if (
-            openIndex === -1 ||
-            highIndex === -1 ||
-            lowIndex === -1 ||
-            closeIndex === -1
-        ) {
-            throw new Error(
-                "Required CSV columns: open, high, low, close."
-            );
-        }
-
-        const result = [];
-
-        for (let i = 1; i < rows.length; i++) {
-            const row = rows[i];
-
-            const candle = {
-                open: Number(row[openIndex]),
-                high: Number(row[highIndex]),
-                low: Number(row[lowIndex]),
-                close: Number(row[closeIndex])
-            };
-
-            if (volumeIndex !== -1) {
-                candle.volume = Number(row[volumeIndex]);
-            }
-
-            if (timeIndex !== -1) {
-                candle.timestamp = row[timeIndex];
-            }
-
-            result.push(candle);
-        }
-
-        if (!TechnicalIndicators.validateCandles(result)) {
-            throw new Error(
-                "Invalid candle values. Please check your OHLC data."
-            );
-        }
-
-        return result;
-    }
-
-    // --------------------------------------
-    // CSV FILE IMPORT
-    // --------------------------------------
-
-    if (csvInput) {
-        csvInput.addEventListener("change", async event => {
-
-            const file = event.target.files[0];
-
-            if (!file) return;
-
-            if (!file.name.toLowerCase().endsWith(".csv")) {
-                csvStatus.textContent = "Please select a CSV file.";
-                return;
-            }
-
-            try {
-                csvStatus.textContent = "Reading CSV file...";
-
-                const text = await file.text();
-                const importedCandles = parseCandleCSV(text);
-
-                candles = importedCandles;
-                currentAnalysis = null;
-
-                dataStatus.textContent =
-                    `${candles.length} candles loaded`;
-
-                csvStatus.textContent =
-                    `Successfully imported ${candles.length} candles.`;
-
-                scanStatus.textContent =
-                    "Market data loaded. Tap the orb to analyze.";
-
-                resetProgress();
-
-                resetResult();
-
-            } catch (error) {
-
-                candles = [];
-                currentAnalysis = null;
-
-                dataStatus.textContent = "Invalid Data";
-
-                csvStatus.textContent =
-                    error.message || "Unable to read CSV.";
-
-                scanStatus.textContent =
-                    "CSV import failed. Check your file.";
-            }
-        });
-    }
-
-    // --------------------------------------
-    // PROGRESS MANAGEMENT
-    // --------------------------------------
-
-    function setProgress(value) {
-        const safeValue = Math.max(0, Math.min(100, value));
-
-        scanProgress.style.width = `${safeValue}%`;
-
-        if (progressCircle) {
-            const circumference = 452.4;
-
-            progressCircle.style.strokeDasharray = circumference;
-            progressCircle.style.strokeDashoffset =
-                circumference - (circumference * safeValue / 100);
-        }
-    }
-
-    function resetProgress() {
-        setProgress(0);
-    }
-
-    // --------------------------------------
-    // RESULT DISPLAY
-    // --------------------------------------
-
-    function resetResult() {
-        orb.classList.remove(
-            "scanning",
-            "up",
-            "down",
-            "risk",
-            "error"
-        );
-
-        orb.classList.add("normal");
-
-        if (orbResult) {
-            orbResult.textContent = "AM";
-        }
-
-        marketStructure.textContent = "Unavailable";
-        detectedPattern.textContent = "None";
-        patternClassification.textContent = "Neutral";
-    }
-
-    function displayAnalysis(result) {
-
-        currentAnalysis = result;
-
-        if (result.status !== "ANALYZED") {
-
-            orb.classList.add("risk");
-
-            if (orbResult) {
-                orbResult.textContent = "RISK";
-            }
-
-            scanStatus.textContent = result.message;
-            patternClassification.textContent = "Insufficient Data";
-
-            return;
-        }
-
-        marketStructure.textContent =
-            result.marketStructure;
-
-        const patternNames = result.patterns.map(
-            pattern => pattern.name
-        );
-
-        detectedPattern.textContent =
-            patternNames.length
-                ? patternNames.join(", ")
-                : "No clear pattern";
-
-        patternClassification.textContent =
-            result.classification;
-
-        if (result.classification === "Bullish Pattern Context") {
-
-            orb.classList.add("up");
-
-            if (orbResult) {
-                orbResult.textContent = "BULL";
-            }
-
-        } else if (
-            result.classification === "Bearish Pattern Context"
-        ) {
-
-            orb.classList.add("down");
-
-            if (orbResult) {
-                orbResult.textContent = "BEAR";
-            }
-
-        } else {
-
-            orb.classList.add("risk");
-
-            if (orbResult) {
-                orbResult.textContent = "NEUTRAL";
-            }
-        }
-
-        const warnings = result.warnings || [];
-
-        scanStatus.textContent =
-            warnings.length
-                ? warnings.join(" ")
-                : "Educational analysis completed.";
-    }
-
-    // --------------------------------------
-    // ANALYSIS PROCESS
-    // --------------------------------------
-
-    function runAnalysis() {
-
-        if (isScanning) return;
-
-        if (!candles.length) {
-
-            scanStatus.textContent =
-                "Please import a valid OHLC CSV file first.";
-
-            orb.classList.add("risk");
-
-            if (orbResult) {
-                orbResult.textContent = "NO DATA";
-            }
-
-            return;
-        }
-
-        isScanning = true;
-
-        resetResult();
-
-        orb.classList.remove("normal", "up", "down", "risk");
-        orb.classList.add("scanning");
-
-        if (orbResult) {
-            orbResult.textContent = "SCAN";
-        }
-
-        try {
-
-            // Stage 1: Validate imported data
-            scanStatus.textContent = "Validating OHLC data...";
-            setProgress(20);
-
-            if (!TechnicalIndicators.validateCandles(candles)) {
-                throw new Error("Invalid OHLC data.");
-            }
-
-            // Stage 2: Check pattern database
-            scanStatus.textContent = "Checking pattern database...";
-            setProgress(40);
-
-            if (
-                typeof PatternDatabase === "undefined" ||
-                typeof CandleAnalysis === "undefined"
-            ) {
-                throw new Error("Analysis modules are unavailable.");
-            }
-
-            // Stage 3: Calculate indicators
-            scanStatus.textContent = "Calculating technical indicators...";
-            setProgress(65);
-
-            const indicatorResult =
-                TechnicalIndicators.calculateAll(candles);
-
-            if (!indicatorResult.valid) {
-                throw new Error(indicatorResult.error);
-            }
-
-            // Stage 4: Analyze candle structure
-            scanStatus.textContent = "Analyzing candle structure...";
-            setProgress(85);
-
-            const result = CandleAnalysis.analyze(candles);
-
-            // Stage 5: Display completed analysis
-            setProgress(100);
-
-            displayAnalysis(result);
-
-        } catch (error) {
-
-            orb.classList.remove("scanning");
-            orb.classList.add("error");
-
-            if (orbResult) {
-                orbResult.textContent = "ERROR";
-            }
-
-            scanStatus.textContent =
-                error.message || "Analysis could not be completed.";
-
-        } finally {
-
-            orb.classList.remove("scanning");
-            isScanning = false;
-        }
-    }
-
-    // --------------------------------------
-    // ORB TAP
-    // --------------------------------------
-
-    orb.addEventListener("click", () => {
-
-        if (orb.dataset.preventClick === "true") {
-            orb.dataset.preventClick = "false";
-            return;
-        }
-
-        runAnalysis();
-    });
-
-    // --------------------------------------
-    // TIMEFRAME SETTINGS
-    // --------------------------------------
-
-    function updateTimeframe(value) {
-
-        selectedTimeframe = value;
-
-        if (timeframeDisplay) {
-            timeframeDisplay.textContent =
-                value === "10s" ? "10 Seconds" : "1 Minute";
-        }
-
-        scanStatus.textContent =
-            "Selected timeframe: " +
-            (value === "10s" ? "10 Seconds" : "1 Minute") +
-            ". Imported CSV data is not automatically converted.";
-    }
-
-    if (timeframeSelect) {
-
-        timeframeSelect.addEventListener("change", event => {
-            updateTimeframe(event.target.value);
-        });
-    }
-
-    // --------------------------------------
-    // SETTINGS OPEN / CLOSE
-    // --------------------------------------
-
-    function openSettings() {
-        if (settingsPanel) {
-            settingsPanel.hidden = false;
-        }
-    }
-
-    function closeSettings() {
-        if (settingsPanel) {
-            settingsPanel.hidden = true;
-        }
-    }
-
-    if (closeSettingsButton) {
-        closeSettingsButton.addEventListener(
-            "click",
-            closeSettings
-        );
-    }
-
-    // --------------------------------------
-    // DRAG ORB + 5 SECOND LONG PRESS
-    // --------------------------------------
-
-    let pointerStartX = 0;
-    let pointerStartY = 0;
-
-    let dragX = 0;
-    let dragY = 0;
-
-    let startDragX = 0;
-    let startDragY = 0;
-
-    let isDragging = false;
-    let longPressTimer = null;
-
-    const LONG_PRESS_TIME = 5000;
-    const DRAG_THRESHOLD = 8;
-
-    orb.addEventListener("pointerdown", event => {
-
-        pointerStartX = event.clientX;
-        pointerStartY = event.clientY;
-
-        startDragX = dragX;
-        startDragY = dragY;
-
-        isDragging = false;
-
-        clearTimeout(longPressTimer);
-
-        longPressTimer = setTimeout(() => {
-
-            if (!isDragging) {
-                orb.dataset.preventClick = "true";
-                openSettings();
-            }
-
-        }, LONG_PRESS_TIME);
-
-    });
-
-    orb.addEventListener("pointermove", event => {
-
-        const moveX = event.clientX - pointerStartX;
-        const moveY = event.clientY - pointerStartY;
-
-        const distance = Math.sqrt(
-            moveX * moveX + moveY * moveY
-        );
-
-        if (distance > DRAG_THRESHOLD) {
-
-            clearTimeout(longPressTimer);
-            isDragging = true;
-
-            dragX = startDragX + moveX;
-            dragY = startDragY + moveY;
-
-            orb.style.transform =
-                `translate(${dragX}px, ${dragY}px)`;
-
-            orb.dataset.preventClick = "true";
-        }
-    });
-
-    function finishPointerAction() {
-        clearTimeout(longPressTimer);
-
-        if (isDragging) {
-            orb.dataset.preventClick = "true";
-        }
-
-        isDragging = false;
-    }
-
-    orb.addEventListener("pointerup", finishPointerAction);
-    orb.addEventListener("pointercancel", finishPointerAction);
-    orb.addEventListener("lostpointercapture", finishPointerAction);
-
-    // --------------------------------------
-    // RESET ORB POSITION
-    // --------------------------------------
-
-    if (resetPositionButton) {
-
-        resetPositionButton.addEventListener("click", () => {
-
-            dragX = 0;
-            dragY = 0;
-
-            orb.style.transform = "translate(0px, 0px)";
-
-            closeSettings();
-
-            scanStatus.textContent =
-                "Orb position has been reset.";
-        });
-    }
-
-    // --------------------------------------
-    // INITIAL DISPLAY
-    // --------------------------------------
-
-    updateTimeframe(selectedTimeframe);
-
-    resetProgress();
-
-    resetResult();
-
-    dataStatus.textContent = "No Data";
-
-    scanStatus.textContent =
-        "Waiting for a valid OHLC CSV file...";
-
-    console.log("CANDLE AI application initialized.");
-
-});
+renderCatalog();
