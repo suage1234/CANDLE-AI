@@ -1,552 +1,490 @@
 
-/* ==========================================
-   CANDLE AI — PATTERN DATABASE
-   Educational candlestick reference
-========================================== */
+export const PATTERN_CATALOG = [
 
-"use strict";
+  "Doji Star",
+  "Long-Legged Doji",
+  "Gravestone Doji",
+  "Dragonfly Doji",
 
-const CANDLE_PATTERNS = [
+  "Hammer",
+  "Hanging Man",
+  "Shooting Star",
+  "Inverted Hammer",
 
-    // ======================================
-    // SINGLE CANDLE PATTERNS
-    // ======================================
+  "Bullish Marubozu",
+  "Bearish Marubozu",
+  "Spinning Top",
+  "High Wave Candle",
 
-    {
-        id: "doji",
-        name: "Doji",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Neutral",
-        description: "Open and close prices are very close, showing market indecision.",
-        reliability: "Context dependent",
-        rules: {
-            bodyToRangeMax: 0.10,
-            wickRequired: false
-        }
-    },
+  "Bullish Engulfing",
+  "Bearish Engulfing",
+  "Bullish Harami",
+  "Bearish Harami",
 
-    {
-        id: "dragonfly-doji",
-        name: "Dragonfly Doji",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bullish Reversal",
-        description: "A small body near the high with a long lower shadow.",
-        reliability: "Context dependent",
-        rules: {
-            bodyToRangeMax: 0.10,
-            lowerWickToBodyMin: 2
-        }
-    },
+  "Piercing Line",
+  "Dark Cloud Cover",
 
-    {
-        id: "gravestone-doji",
-        name: "Gravestone Doji",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bearish Reversal",
-        description: "A small body near the low with a long upper shadow.",
-        reliability: "Context dependent",
-        rules: {
-            bodyToRangeMax: 0.10,
-            upperWickToBodyMin: 2
-        }
-    },
+  "Tweezer Bottom",
+  "Tweezer Top",
 
-    {
-        id: "long-legged-doji",
-        name: "Long-Legged Doji",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Neutral",
-        description: "A Doji with relatively long upper and lower shadows.",
-        reliability: "Context dependent"
-    },
+  "Morning Star",
+  "Evening Star",
 
-    {
-        id: "hammer",
-        name: "Hammer",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bullish Reversal",
-        description: "A small real body with a long lower shadow, often studied after a decline.",
-        reliability: "Requires confirmation",
-        rules: {
-            lowerWickToBodyMin: 2,
-            upperWickToBodyMax: 0.5,
-            bodyPosition: "upper"
-        }
-    },
+  "Three White Soldiers",
+  "Three Black Crows",
 
-    {
-        id: "hanging-man",
-        name: "Hanging Man",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bearish Reversal",
-        description: "A hammer-like candle appearing after an advance.",
-        reliability: "Requires confirmation",
-        rules: {
-            lowerWickToBodyMin: 2,
-            upperWickToBodyMax: 0.5,
-            bodyPosition: "upper"
-        }
-    },
+  "Three Inside Up",
+  "Three Inside Down",
+  "Three Outside Up",
+  "Three Outside Down",
 
-    {
-        id: "inverted-hammer",
-        name: "Inverted Hammer",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bullish Reversal",
-        description: "A small body with a long upper shadow after a decline.",
-        reliability: "Requires confirmation",
-        rules: {
-            upperWickToBodyMin: 2,
-            lowerWickToBodyMax: 0.5
-        }
-    },
+  "Three Line Strike — Bullish",
+  "Three Line Strike — Bearish",
 
-    {
-        id: "shooting-star",
-        name: "Shooting Star",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Potential Bearish Reversal",
-        description: "A small body with a long upper shadow after an advance.",
-        reliability: "Requires confirmation",
-        rules: {
-            upperWickToBodyMin: 2,
-            lowerWickToBodyMax: 0.5
-        }
-    },
+  "Advance Block",
+  "Deliberation / Stalled Pattern",
 
-    {
-        id: "bullish-marubozu",
-        name: "Bullish Marubozu",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Bullish Momentum",
-        description: "A strong bullish candle with very small shadows."
-    },
+  "Bullish Squeeze Alert",
+  "Bullish Unique Three River Bottom",
+  "Bullish Downside Gap Two Rabbits",
+  "Bullish Three Stars in the South",
+  "Bullish Descent Block",
+  "Bullish Deliberation Block",
 
-    {
-        id: "bearish-marubozu",
-        name: "Bearish Marubozu",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Bearish Momentum",
-        description: "A strong bearish candle with very small shadows."
-    },
+  "Rising Three Methods",
+  "Falling Three Methods",
 
-    {
-        id: "spinning-top",
-        name: "Spinning Top",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Neutral",
-        description: "A small body with upper and lower shadows, indicating indecision."
-    },
+  "Low Price Gapping Play",
+  "High Price Gapping Play",
 
-    {
-        id: "high-wave",
-        name: "High Wave",
-        category: "Single Candle",
-        candles: 1,
-        classification: "Neutral",
-        description: "A small body with unusually long upper and lower shadows."
-    },
+  "Separating Line — Bullish",
+  "Separating Line — Bearish",
 
-    // ======================================
-    // DOUBLE CANDLE PATTERNS
-    // ======================================
+  "Side-by-Side White Lines",
 
-    {
-        id: "bullish-engulfing",
-        name: "Bullish Engulfing",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bullish Reversal",
-        description: "A bullish real body engulfs the previous bearish real body.",
-        reliability: "Requires trend context",
-        rules: {
-            first: "bearish",
-            second: "bullish",
-            engulfing: true
-        }
-    },
+  "Scoop Pattern",
+  "J-Hook Pattern",
+  "Inverted J-Hook Pattern",
 
-    {
-        id: "bearish-engulfing",
-        name: "Bearish Engulfing",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bearish Reversal",
-        description: "A bearish real body engulfs the previous bullish real body.",
-        reliability: "Requires trend context",
-        rules: {
-            first: "bullish",
-            second: "bearish",
-            engulfing: true
-        }
-    },
+  "Cradle Pattern",
+  "Dumpling Top Pattern",
+  "Fry Pan Bottom Pattern",
 
-    {
-        id: "bullish-harami",
-        name: "Bullish Harami",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bullish Reversal",
-        description: "A small bullish real body forms inside the previous bearish real body."
-    },
-
-    {
-        id: "bearish-harami",
-        name: "Bearish Harami",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bearish Reversal",
-        description: "A small bearish real body forms inside the previous bullish real body."
-    },
-
-    {
-        id: "piercing-line",
-        name: "Piercing Line",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bullish Reversal",
-        description: "A bullish candle closes above the midpoint of the previous bearish body."
-    },
-
-    {
-        id: "dark-cloud-cover",
-        name: "Dark Cloud Cover",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bearish Reversal",
-        description: "A bearish candle closes below the midpoint of the previous bullish body."
-    },
-
-    {
-        id: "tweezer-bottom",
-        name: "Tweezer Bottom",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bullish Reversal",
-        description: "Two candles form lows at approximately the same price."
-    },
-
-    {
-        id: "tweezer-top",
-        name: "Tweezer Top",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bearish Reversal",
-        description: "Two candles form highs at approximately the same price."
-    },
-
-    {
-        id: "bullish-kicking",
-        name: "Bullish Kicking",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bullish Reversal",
-        description: "A bearish Marubozu is followed by a bullish Marubozu with a gap."
-    },
-
-    {
-        id: "bearish-kicking",
-        name: "Bearish Kicking",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Potential Bearish Reversal",
-        description: "A bullish Marubozu is followed by a bearish Marubozu with a gap."
-    },
-
-    {
-        id: "inside-bar",
-        name: "Inside Bar",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Neutral",
-        description: "The second candle's high and low remain within the first candle's range."
-    },
-
-    {
-        id: "outside-bar",
-        name: "Outside Bar",
-        category: "Double Candle",
-        candles: 2,
-        classification: "Neutral",
-        description: "The second candle's range exceeds both the high and low of the first."
-    },
-
-    // ======================================
-    // TRIPLE CANDLE PATTERNS
-    // ======================================
-
-    {
-        id: "morning-star",
-        name: "Morning Star",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A bearish candle, a small middle candle, and a strong bullish candle."
-    },
-
-    {
-        id: "evening-star",
-        name: "Evening Star",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "A bullish candle, a small middle candle, and a strong bearish candle."
-    },
-
-    {
-        id: "morning-doji-star",
-        name: "Morning Doji Star",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A Morning Star variation with a Doji as its middle candle."
-    },
-
-    {
-        id: "evening-doji-star",
-        name: "Evening Doji Star",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "An Evening Star variation with a Doji as its middle candle."
-    },
-
-    {
-        id: "three-white-soldiers",
-        name: "Three White Soldiers",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Bullish Momentum",
-        description: "Three consecutive strong bullish candles with progressively higher closes."
-    },
-
-    {
-        id: "three-black-crows",
-        name: "Three Black Crows",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Bearish Momentum",
-        description: "Three consecutive strong bearish candles with progressively lower closes."
-    },
-
-    {
-        id: "three-inside-up",
-        name: "Three Inside Up",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A Bullish Harami followed by a bullish confirmation candle."
-    },
-
-    {
-        id: "three-inside-down",
-        name: "Three Inside Down",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "A Bearish Harami followed by a bearish confirmation candle."
-    },
-
-    {
-        id: "three-outside-up",
-        name: "Three Outside Up",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A Bullish Engulfing followed by a bullish confirmation candle."
-    },
-
-    {
-        id: "three-outside-down",
-        name: "Three Outside Down",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "A Bearish Engulfing followed by a bearish confirmation candle."
-    },
-
-    {
-        id: "bullish-abandoned-baby",
-        name: "Bullish Abandoned Baby",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A bearish candle, isolated Doji, and bullish candle with gaps."
-    },
-
-    {
-        id: "bearish-abandoned-baby",
-        name: "Bearish Abandoned Baby",
-        category: "Triple Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "A bullish candle, isolated Doji, and bearish candle with gaps."
-    },
-
-    {
-        id: "rising-three-methods",
-        name: "Rising Three Methods",
-        category: "Triple Candle",
-        candles: 5,
-        classification: "Bullish Continuation",
-        description: "A strong bullish candle, a short consolidation, and bullish continuation."
-    },
-
-    {
-        id: "falling-three-methods",
-        name: "Falling Three Methods",
-        category: "Triple Candle",
-        candles: 5,
-        classification: "Bearish Continuation",
-        description: "A strong bearish candle, a short consolidation, and bearish continuation."
-    },
-
-    // ======================================
-    // MULTI-CANDLE / SPECIAL PATTERNS
-    // ======================================
-
-    {
-        id: "mat-hold",
-        name: "Mat Hold",
-        category: "Multi Candle",
-        candles: 5,
-        classification: "Bullish Continuation",
-        description: "A strong upward candle followed by a controlled pause and continuation."
-    },
-
-    {
-        id: "upside-gap-two-crows",
-        name: "Upside Gap Two Crows",
-        category: "Multi Candle",
-        candles: 3,
-        classification: "Potential Bearish Reversal",
-        description: "A gap-up formation followed by two bearish candles."
-    },
-
-    {
-        id: "downside-gap-three-methods",
-        name: "Downside Gap Three Methods",
-        category: "Multi Candle",
-        candles: 3,
-        classification: "Bearish Continuation",
-        description: "A downside gap followed by a partial recovery candle."
-    },
-
-    {
-        id: "unique-three-river",
-        name: "Unique Three River",
-        category: "Multi Candle",
-        candles: 3,
-        classification: "Potential Bullish Reversal",
-        description: "A specific three-candle formation associated with a possible reversal."
-    },
-
-    {
-        id: "concealing-baby-swallow",
-        name: "Concealing Baby Swallow",
-        category: "Multi Candle",
-        candles: 4,
-        classification: "Potential Bullish Reversal",
-        description: "A four-candle bearish formation studied for possible reversal."
-    },
-
-    {
-        id: "three-line-strike",
-        name: "Three Line Strike",
-        category: "Multi Candle",
-        candles: 4,
-        classification: "Context Dependent",
-        description: "Three candles in one direction followed by a large opposite candle."
-    },
-
-    {
-        id: "breakaway-bullish",
-        name: "Bullish Breakaway",
-        category: "Multi Candle",
-        candles: 5,
-        classification: "Potential Bullish Reversal",
-        description: "A five-candle formation that may indicate a change in bearish momentum."
-    },
-
-    {
-        id: "breakaway-bearish",
-        name: "Bearish Breakaway",
-        category: "Multi Candle",
-        candles: 5,
-        classification: "Potential Bearish Reversal",
-        description: "A five-candle formation that may indicate a change in bullish momentum."
-    }
+  "Bullish Ladder Bottom",
+  "Bullish After Bottom Gap Up"
 
 ];
 
-/* ==========================================
-   DATABASE HELPERS
-========================================== */
+export const IMPLEMENTED_PATTERNS = [
 
-const PatternDatabase = {
+  "Doji Star",
+  "Long-Legged Doji",
+  "Gravestone Doji",
+  "Dragonfly Doji",
 
-    getAll() {
-        return CANDLE_PATTERNS;
-    },
+  "Hammer",
+  "Hanging Man",
+  "Shooting Star",
+  "Inverted Hammer",
 
-    getById(id) {
-        return CANDLE_PATTERNS.find(pattern => pattern.id === id) || null;
-    },
+  "Bullish Marubozu",
+  "Bearish Marubozu",
+  "Spinning Top",
 
-    getByCategory(category) {
-        return CANDLE_PATTERNS.filter(
-            pattern => pattern.category === category
-        );
-    },
+  "Bullish Engulfing",
+  "Bearish Engulfing",
 
-    getByClassification(classification) {
-        return CANDLE_PATTERNS.filter(
-            pattern => pattern.classification === classification
-        );
-    },
+  "Bullish Harami",
+  "Bearish Harami",
 
-    search(query) {
-        const keyword = String(query || "").toLowerCase().trim();
+  "Piercing Line",
+  "Dark Cloud Cover",
 
-        if (!keyword) return [];
+  "Tweezer Bottom",
+  "Tweezer Top",
 
-        return CANDLE_PATTERNS.filter(pattern =>
-            pattern.name.toLowerCase().includes(keyword) ||
-            pattern.description.toLowerCase().includes(keyword)
-        );
-    },
+  "Morning Star",
+  "Evening Star",
 
-    count() {
-        return CANDLE_PATTERNS.length;
+  "Three White Soldiers",
+  "Three Black Crows"
+
+];
+
+const body = c =>
+  Math.abs(c.close - c.open);
+
+const range = c =>
+  c.high - c.low;
+
+const upper = c =>
+  c.high - Math.max(c.open, c.close);
+
+const lower = c =>
+  Math.min(c.open, c.close) - c.low;
+
+const bull = c =>
+  c.close > c.open;
+
+const bear = c =>
+  c.close < c.open;
+
+const average = values =>
+  values.length
+    ? values.reduce((a, b) => a + b, 0) / values.length
+    : 0;
+
+export function detectPatterns(candles) {
+
+  const results = [];
+
+  if (!Array.isArray(candles) || candles.length < 2) {
+    return results;
+  }
+
+  const c = candles.at(-1);
+  const p = candles.at(-2);
+  const q = candles.at(-3);
+
+  const r = range(c);
+
+  if (r <= 0) return results;
+
+  const b = body(c);
+
+  const u = upper(c);
+  const l = lower(c);
+
+  const ratio = b / r;
+
+  function add(name, description, context = "Neutral") {
+
+    results.push({
+      name,
+      description,
+      context,
+      status: "Structural candidate"
+    });
+
+  }
+
+  // DOJI FAMILY
+
+  if (ratio <= 0.10) {
+
+    add(
+      "Doji Star",
+      "Open and Close are very close relative to candle range."
+    );
+
+    if (u / r > 0.30 && l / r > 0.30) {
+
+      add(
+        "Long-Legged Doji",
+        "Small real body with long upper and lower shadows."
+      );
+
     }
 
-};
+    if (u / r > 0.65 && l / r < 0.10) {
 
-/* ==========================================
-   DATA VALIDATION
-========================================== */
+      add(
+        "Gravestone Doji",
+        "Small body near the low with a long upper shadow."
+      );
 
-function validatePatternDatabase() {
-    const ids = CANDLE_PATTERNS.map(pattern => pattern.id);
+    }
 
-    const uniqueIds = new Set(ids);
+    if (l / r > 0.65 && u / r < 0.10) {
 
-    return {
-        valid: ids.length === uniqueIds.size,
-        totalPatterns: CANDLE_PATTERNS.length,
-        duplicateIds: ids.filter(
-            (id, index) => ids.indexOf(id) !== index
-        )
-    };
+      add(
+        "Dragonfly Doji",
+        "Small body near the high with a long lower shadow."
+      );
+
+    }
+
+  }
+
+  // HAMMER FAMILY
+
+  if (
+    l >= 2 * Math.max(b, r * 0.01) &&
+    u <= Math.max(b * 0.3, r * 0.02) &&
+    ratio < 0.35
+  ) {
+
+    add(
+      "Hammer candidate",
+      "Hammer-like shape. A preceding downtrend is required."
+    );
+
+    add(
+      "Hanging Man candidate",
+      "Same shape can be a Hanging Man after an uptrend."
+    );
+
+  }
+
+  // SHOOTING STAR FAMILY
+
+  if (
+    u >= 2 * Math.max(b, r * 0.01) &&
+    l <= Math.max(b * 0.3, r * 0.02) &&
+    ratio < 0.35
+  ) {
+
+    add(
+      "Shooting Star candidate",
+      "Long upper shadow. An established uptrend is required."
+    );
+
+    add(
+      "Inverted Hammer candidate",
+      "Similar shape can be an Inverted Hammer after a downtrend."
+    );
+
+  }
+
+  // MARUBOZU
+
+  if (
+    ratio > 0.80 &&
+    u / r < 0.08 &&
+    l / r < 0.08
+  ) {
+
+    add(
+      bull(c) ? "Bullish Marubozu" : "Bearish Marubozu",
+      "Large real body with very small shadows."
+    );
+
+  }
+
+  // SPINNING TOP
+
+  if (
+    ratio < 0.30 &&
+    u / r < 0.35 &&
+    l / r < 0.35
+  ) {
+
+    add(
+      "Spinning Top",
+      "Small real body with comparatively short shadows."
+    );
+
+  }
+
+  // BULLISH ENGULFING
+
+  if (
+    bear(p) &&
+    bull(c) &&
+    c.open <= p.close &&
+    c.close >= p.open &&
+    body(c) >= body(p)
+  ) {
+
+    add(
+      "Bullish Engulfing",
+      "Current bullish real body engulfs the previous bearish real body."
+    );
+
+  }
+
+  // BEARISH ENGULFING
+
+  if (
+    bull(p) &&
+    bear(c) &&
+    c.open >= p.close &&
+    c.close <= p.open &&
+    body(c) >= body(p)
+  ) {
+
+    add(
+      "Bearish Engulfing",
+      "Current bearish real body engulfs the previous bullish real body."
+    );
+
+  }
+
+  // HARAMI
+
+  if (
+    bear(p) &&
+    bull(c) &&
+    c.open >= p.close &&
+    c.close <= p.open
+  ) {
+
+    add(
+      "Bullish Harami",
+      "Current real body is inside the previous bearish body."
+    );
+
+  }
+
+  if (
+    bull(p) &&
+    bear(c) &&
+    c.open <= p.close &&
+    c.close >= p.open
+  ) {
+
+    add(
+      "Bearish Harami",
+      "Current real body is inside the previous bullish body."
+    );
+
+  }
+
+  // PIERCING LINE
+
+  if (
+    bear(p) &&
+    bull(c) &&
+    c.open < p.low &&
+    c.close > (p.open + p.close) / 2 &&
+    c.close < p.open
+  ) {
+
+    add(
+      "Piercing Line candidate",
+      "Bullish candle closes above the previous bearish-body midpoint."
+    );
+
+  }
+
+  // DARK CLOUD COVER
+
+  if (
+    bull(p) &&
+    bear(c) &&
+    c.open > p.high &&
+    c.close < (p.open + p.close) / 2
+  ) {
+
+    add(
+      "Dark Cloud Cover candidate",
+      "Bearish candle closes below the previous bullish-body midpoint."
+    );
+
+  }
+
+  // TWEEZER PATTERNS
+
+  if (
+    Math.abs(c.low - p.low) <=
+    Math.max(r * 0.05, 0.00000001)
+  ) {
+
+    add(
+      "Tweezer Bottom candidate",
+      "Two nearby lows. Downtrend context is not confirmed."
+    );
+
+  }
+
+  if (
+    Math.abs(c.high - p.high) <=
+    Math.max(r * 0.05, 0.00000001)
+  ) {
+
+    add(
+      "Tweezer Top candidate",
+      "Two nearby highs. Uptrend context is not confirmed."
+    );
+
+  }
+
+  // MORNING STAR
+
+  if (q && candles.length >= 3) {
+
+    const previousAverage = average(
+      candles.slice(-8, -1).map(body)
+    );
+
+    if (
+      bear(q) &&
+      body(q) > previousAverage * 1.2 &&
+      body(p) < body(q) * 0.5 &&
+      bull(c) &&
+      body(c) > body(p) &&
+      c.close > (q.open + q.close) / 2
+    ) {
+
+      add(
+        "Morning Star candidate",
+        "Three-candle reversal-like structure. Trend and gap context are required."
+      );
+
+    }
+
+  }
+
+  // EVENING STAR
+
+  if (q && candles.length >= 3) {
+
+    const previousAverage = average(
+      candles.slice(-8, -1).map(body)
+    );
+
+    if (
+      bull(q) &&
+      body(q) > previousAverage * 1.2 &&
+      body(p) < body(q) * 0.5 &&
+      bear(c) &&
+      body(c) > body(p) &&
+      c.close < (q.open + q.close) / 2
+    ) {
+
+      add(
+        "Evening Star candidate",
+        "Three-candle reversal-like structure. Trend and gap context are required."
+      );
+
+    }
+
+  }
+
+  // THREE WHITE SOLDIERS
+
+  const last3 = candles.slice(-3);
+
+  if (
+    last3.length === 3 &&
+    last3.every(bull) &&
+    last3[1].close > last3[0].close &&
+    last3[2].close > last3[1].close
+  ) {
+
+    add(
+      "Three White Soldiers candidate",
+      "Three consecutive bullish candles with rising closes."
+    );
+
+  }
+
+  // THREE BLACK CROWS
+
+  if (
+    last3.length === 3 &&
+    last3.every(bear) &&
+    last3[1].close < last3[0].close &&
+    last3[2].close < last3[1].close
+  ) {
+
+    add(
+      "Three Black Crows candidate",
+      "Three consecutive bearish candles with falling closes."
+    );
+
+  }
+
+  return results;
+
 }
